@@ -1,0 +1,309 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;\f1\fnil\fcharset0 Menlo-Regular;}
+{\colortbl;\red255\green255\blue255;\red0\green0\blue0;}
+{\*\expandedcolortbl;;\csgray\c0;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 // The following generates subgroups of E_8(3) in its adjoint representation isomorphic to Omega_5(9) following feasible decompositions (ii) and (iii).\
+// In order to run this, one must download the files from the repository A-Sylow-2-and-overgroups and run the code from ReadSyl2. We will also need the file "ElAb16s2BConj" from the repository Various-2-subgroups, and the functions chainloader and TwoGroupNormalizer associated to the paper of Rowley and Taylor\
+// Note that the eval Read lines may need altering according to file directory.\
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+\cf0 \
+\
+// Decomposition 2,3\
+\
+\pard\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\partightenfactor0
+
+\f1\fs22 \cf2 \CocoaLigature0 goodords:=\{1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 20, 24, 30, 40, 41\};
+\f0\fs24 \cf0 \CocoaLigature1 \
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+\cf0 Omega59s:=[];\
+\
+Sixteens:=eval Read("ElAb16s2BConj");\
+E:=Sixteens[2] @@ phi; // run this for all appropriate Sixteens (see thesis)\
+ENom:=TwoGroupNormalizer(G,E,chainstore,10,10);\
+ENorm:=sub<GL(248,3)|ENom>;\
+LMGFactoredOrder(ENorm);\
+psi,perm:=PermutationRepresentation(ENorm);\
+Perm,Psi:=DegreeReduction(perm);\
+PermSub:=Subgroups(Perm : OrderEqual:=1920);\
+O59:=ProjectiveOmega(5,9);\
+O59S:=Sylow(O59,2);\
+O59SSub:=ElementaryAbelianSubgroups(O59S : OrderEqual:=16);\
+aimgrp:=Normalizer(O59,O59SSub[1]`subgroup);\
+Norms:=[];\
+for g in PermSub do\
+ if IsIsomorphic(g`subgroup,aimgrp) then\
+  if (NormalSubgroups(g`subgroup)[2]`subgroup @@ (psi*Psi)) eq E then\
+   Append(~Norms,g`subgroup);\
+  end if;\
+ end if;\
+end for;\
+#Norms;\
+for Nom in Norms do\
+ X:=Nom @@ (psi*Psi);\
+ XSub:=ElementaryAbelianSubgroups(X : OrderEqual:=16);\
+ for g in XSub do\
+  if g`length eq 10 then\
+   Y:=g`subgroup;\
+  end if;\
+ end for;\
+ repeat\
+  h:=Random(X);\
+ until Order(sub<X|Y,Y^h>) eq 64;\
+ Q:=Y^h;\
+ YNom:=TwoGroupNormalizer(G,Y,chainstore,10,10);\
+ YNorm:=sub<GL(248,3)|YNom>;\
+ LMGFactoredOrder(YNorm);\
+ pli,YNormperm:=PermutationRepresentation(YNorm);\
+ YNormPerm,Pli:=DegreeReduction(YNormperm);\
+ Qp:=Q @ (pli*Pli);\
+ QpNorm:=Normalizer(YNormPerm,Qp);\
+ FactoredOrder(QpNorm);\
+ QpNormC:=ConjugacyClasses(QpNorm);\
+ QpNormC2:=[];\
+ for g in QpNormC do\
+  if g[1] eq 2 then \
+   if Dimension(Eigenspace(g[3] @@ (pli*Pli),1)) eq 120 then\
+    Append(~QpNormC2,g);\
+   end if;\
+  end if;\
+ end for;\
+ twos:=[];\
+ for g in QpNormC2 do\
+  temp:=[g[3]];\
+  repeat\
+   h:=Random(QpNorm);\
+   if not g[3]^h in temp then\
+    Append(~temp,g[3]^h);\
+   end if;\
+  until #temp eq g[2];\
+  for x in temp do\
+   Append(~twos,x);\
+  end for;\
+ end for;\
+ #twos;\
+ goods:=[];\
+ for g in twos do\
+  trysub:=sub<GL(248,3)|X,g @@ (pli*Pli)>;\
+  if #CompositionFactors(GModule(trysub)) in \{3,4\} then\
+   comp:=\{\};\
+   for c in CompositionFactors(GModule(trysub)) do\
+    Include(~comp,Dimension(c));\
+   end for;\
+   if comp in \{\{20,28,100\},\{20,100,128\}\} then\
+    Append(~goods,g);\
+   end if;\
+  end if;\
+ end for;\
+ #goods;\
+ goods2:=[];\
+ for g in goods do\
+  ord:=\{\};\
+  trysub:=sub<GL(248,3)|X,g @@ (pli*Pli)>;\
+  for i:=1 to 100 do\
+   Include(~ord,Order(Random(trysub)));\
+  end for;\
+  if ord subset goodords then\
+   Append(~goods2,g);\
+  end if;\
+ end for;\
+ #goods2;\
+ for g in goods2 do\
+  Append(~Omega59s,sub<GL(248,3)|X,g @@ (pli*Pli)>);\
+ end for;\
+end for;\
+\
+// saved as O59siiConj and O59siiiConj\
+\
+// the following generates any almost simple overgroups isomorphic to K_1\
+\
+H:= // choose H to be some Omega_5(9) from "O59siiConj" or "O59siiiConj"\
+LMGFactoredOrder(H);\
+HMax:=LMGMaximalSubgroups(H);\
+repeat\
+ g:=Random(HMax);\
+until g`order eq 51840;\
+X:=g`subgroup;\
+XSub:=ElementaryAbelianSubgroups(X : OrderEqual:=16);\
+Q:=XSub[1]`subgroup;\
+QNom:=TwoGroupNormalizer(G,Q,chainstore,5,5);\
+QNorm:=sub<GL(248,3)|QNom>;\
+LMGFactoredOrder(QNorm);\
+pli,perm:=PermutationRepresentation(QNorm);\
+Perm,Pli:=DegreeReduction(perm);\
+Qp:=Q @ (pli*Pli);\
+QpC:=Centralizer(Perm,Qp);\
+QpCm:=QpC @@ (pli*Pli);\
+XC:=Centralizer(QpCm,X);\
+goods:=[];\
+for g in XC do\
+ if Order(g) eq 2 then\
+  cc:=0;\
+  for h in Generators(H) do\
+   if g*h eq h*g then\
+    cc:=cc+1;\
+   end if;\
+  end for;\
+  if not cc eq #Generators(H) then\
+   Append(~goods,g);\
+  end if;\
+ end if;\
+end for;\
+#goods;\
+\
+// Resulting groups saved as "O59siiConj"\
+O59s:=eval Read("O59siiConj");\
+// run the following for i=1,2,3 to obtain groups isomorphic to Omega_5(9).2 containing the above generated subgroups\
+\
+H:=O59s[i];\
+LMGFactoredOrder(H);\
+HMax:=LMGMaximalSubgroups(H);\
+repeat\
+ g:=Random(HMax);\
+until g`order eq 7200;\
+X:=g`subgroup;\
+XSub:=ElementaryAbelianSubgroups(X : OrderEqual:=8);\
+Q:=XSub[1]`subgroup;\
+Qgen:=SetToSequence(Generators(Q));\
+g:=Qgen[1];\
+repeat\
+ repeat\
+  gC:=sub<GL(248,3)|G,g>; \
+  gC:=CentraliserOfInvolution(gC,g);\
+  h:=Qgen[2];\
+  hC:=sub<GL(248,3)|gC,h>;\
+  hC:=CentraliserOfInvolution(hC,h);\
+ until #CompositionFactors(GModule(hC)) eq 4;\
+ k:=Qgen[3];\
+ repeat\
+  kC:=sub<GL(248,3)|hC,k>;\
+  kC:=CentraliserOfInvolution(kC,k);\
+ until #CompositionFactors(GModule(kC)) eq 8;\
+until LMGOrder(kC) in \{2^(19)*3^8*5^4, 2^(27)*3^8*7\}; \
+repeat\
+ gg:=Element(X,2);\
+until not gg in Q;\
+ggC:=Centralizer(kC,gg);\
+XC:=Centralizer(ggC,X);\
+LMGFactoredOrder(XC);\
+goods:=[];\
+for g in XC do \
+ if Order(g) eq 2 then\
+  cc:=0;\
+  for h in Generators(H) do\
+   if g*h eq h*g then\
+    cc:=cc+1;\
+   end if;\
+  end for;\
+  if not cc eq #Generators(H) then\
+   Append(~goods,g);\
+  end if;\
+ end if;\
+end for;\
+#goods;\
+\
+goods2:=[];\
+for g in goods do\
+ cc:=0;\
+ for h in Generators(H) do\
+  if LMGIsIn(H,h^g) then\
+   cc:=cc+1;\
+  end if;\
+ end for;\
+ if cc eq #Generators(H) then\
+  Append(~goods2,g);\
+ end if;\
+end for;\
+\
+// involutions normalizing O59s[i] saved as "Omega59AutGensi" for i=1,2,5 (none coming from 3,4)\
+// note that those for 5 are saved as "Omega59AutGens52"\
+\
+// The following code checks for almost simple overgroups isomorphic to K_3\
+// Choose H to be any Omega_5(9) constructed above\
+\
+autgens:=[];\
+\
+H:= //Choose H to be any Omega_5(9) from "O59siiConj" or "O59siiiConj"\
+LMGFactoredOrder(H);\
+HMax:=LMGMaximalSubgroups(H);\
+for g in HMax do\
+ if g`order eq 518400 then\
+  H1:=g`subgroup;\
+ end if;\
+end for;\
+H1Max:=LMGMaximalSubgroups(H1);\
+for g in H1Max do\
+ if g`order eq 259200 then\
+  H2:=g`subgroup;\
+ end if;\
+end for;\
+H2Max:=LMGMaximalSubgroups(H2);\
+Xs:=[];\
+for g in H2Max do\
+ if g`order eq 720 then\
+  Append(~Xs,g`subgroup);\
+ end if;\
+end for;\
+"Xs found";\
+for X in Xs do\
+ XSub:=ElementaryAbelianSubgroups(X : OrderEqual:=8);\
+ Q:=XSub[1]`subgroup;\
+ Qgen:=SetToSequence(Generators(Q));\
+ g:=Qgen[1];\
+ repeat\
+  repeat\
+   gC:=sub<GL(248,3)|G,g>; \
+   gC:=CentraliserOfInvolution(gC,g);\
+   h:=Qgen[2];\
+   hC:=sub<GL(248,3)|gC,h>;\
+   hC:=CentraliserOfInvolution(hC,h);\
+  until #CompositionFactors(GModule(hC)) eq 4;\
+  k:=Qgen[3];\
+  repeat\
+   kC:=sub<GL(248,3)|hC,k>;\
+   kC:=CentraliserOfInvolution(kC,k);\
+  until #CompositionFactors(GModule(kC)) eq 8;\
+ until LMGOrder(kC) in \{2^(19)*3^8*5^4, 2^(27)*3^8*7\}; \
+"kC found";\
+ repeat\
+  gg:=Element(X,2);\
+ until not gg in Q;\
+ ggC:=Centralizer(kC,gg);\
+"ggC found";\
+ XC:=Centralizer(ggC,X);\
+ LMGFactoredOrder(XC);\
+ goods:=[];\
+ for g in XC do \
+  if Order(g) eq 2 then\
+   cc:=0;\
+   for h in Generators(H) do\
+    if g*h eq h*g then\
+     cc:=cc+1;\
+    end if;\
+   end for;\
+   if not cc eq #Generators(H) then\
+    Append(~goods,GL(248,3)!g);\
+   end if;\
+  end if;\
+ end for;\
+ #goods;\
+ goods2:=[];\
+ for g in goods do\
+  cc:=0;\
+  for h in Generators(H) do\
+   if LMGIsIn(H,h^g) then\
+    cc:=cc+1;\
+   end if;\
+  end for;\
+  if cc eq #Generators(H) then\
+   Append(~goods2,g);\
+  end if; \
+ end for;\
+ #goods2;\
+ for g in goods2 do\
+  Append(~autgens,g);\
+ end for;\
+end for;\
+}
